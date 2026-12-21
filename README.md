@@ -42,3 +42,9 @@ python main.py -ri
 
 # AWS만 조회
 python main.py -ri --cloud aws
+
+# 인스턴스 시작 / 중지 / 종료
+python main.py -st INSTANCE_ID --provider aws
+python main.py -sp INSTANCE_ID --provider aws
+python main.py -t INSTANCE_ID --provider aws
+```

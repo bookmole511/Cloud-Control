@@ -21,7 +21,11 @@ def load_config() -> Dict[str, Any]:
         create_sample_config(config_path)
     
     config = configparser.ConfigParser()
-    config.read(config_path, encoding='utf-8')
+    try:
+        with config_path.open(encoding='utf-8') as fh:
+            config.read_file(fh)
+    except OSError as e:
+        raise OSError(f"config.ini를 읽을 수 없습니다: {config_path}") from e
     
     # providers
     providers = []
@@ -52,5 +56,6 @@ aws_secret_access_key = YOUR_AWS_SECRET_ACCESS_KEY
 aws_default_region = ap-northeast-2
 """
     config_path.write_text(sample, encoding='utf-8')
+    config_path.chmod(0o600)
     print(f"✅ 샘플 config.ini 생성 완료: {config_path}")
     print("   → 파일을 열어 실제 인증 정보를 입력해주세요.\n")

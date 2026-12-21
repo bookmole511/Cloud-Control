@@ -21,6 +21,10 @@ def main():
                         help='config.ini 설정 도우미 실행')
     group.add_argument('-ri', '--read-instances', action='store_true',
                         help='인스턴스 목록 조회 (기본)')
+    group.add_argument('-st', '--start', type=str, metavar='INSTANCE_ID',
+                    help='인스턴스 시작 (ID 입력)')
+    group.add_argument('-sp', '--stop', type=str, metavar='INSTANCE_ID',
+                    help='인스턴스 중지 (ID 입력)')
     group.add_argument('-t', '--terminate', type=str, metavar='INSTANCE_ID',
                     help='인스턴스 완전 종료 (ID 입력)')
     parser.add_argument('--provider', type=str, default=None, help='프로바이더 지정 (aws)')
@@ -49,6 +53,7 @@ def main():
                     print(f"   {k}: {masked}")
         except Exception as e:
             print(f"config 읽기 실패: {e}")
+            sys.exit(1)
         return
 
     # 3. 인스턴스 조회
@@ -68,7 +73,29 @@ def main():
             sys.exit(1)
         return
 
-    # 4. 인스턴스 삭제
+    # 4. 인스턴스 시작
+    if args.start:
+        try:
+            cc = CloudControl(requested_providers=[args.provider] if args.provider else None)
+            cc.start_instance(args.start, args.provider)
+            print(f"인스턴스 {args.start} 시작 요청 완료")
+        except Exception as e:
+            print(f"시작 실패: {e}")
+            sys.exit(1)
+        return
+
+    # 5. 인스턴스 중지
+    if args.stop:
+        try:
+            cc = CloudControl(requested_providers=[args.provider] if args.provider else None)
+            cc.stop_instance(args.stop, args.provider)
+            print(f"인스턴스 {args.stop} 중지 요청 완료")
+        except Exception as e:
+            print(f"중지 실패: {e}")
+            sys.exit(1)
+        return
+
+    # 6. 인스턴스 삭제
     if args.terminate:
         try:
             cc = CloudControl(requested_providers=[args.provider] if args.provider else None)
@@ -76,6 +103,7 @@ def main():
             print(f"인스턴스 {args.terminate} 삭제 요청 완료")
         except Exception as e:
             print(f"삭제 실패: {e}")
+            sys.exit(1)
         return
 
 if __name__ == "__main__":
