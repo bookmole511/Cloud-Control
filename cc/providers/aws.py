@@ -38,16 +38,23 @@ class AWSProvider(CloudProvider):
             node.zone = node.extra.get('availability', '')
         return nodes
     
+    def _get_node(self, instance_id: str):
+        nodes = self.driver.list_nodes()
+        node = next((n for n in nodes if n.id == instance_id or n.name == instance_id), None)
+        if not node:
+            raise ValueError(f"인스턴스를 찾을 수 없습니다: {instance_id}")
+        return node
+
     def start_instance(self, instance_id: str):
         try:
-            node = self.driver.ex_get_node(instance_id)
+            node = self._get_node(instance_id)
             return self.driver.ex_start_node(node)
         except Exception as e:
             raise Exception(f"AWS 인스턴스 시작 실패: {e}")
     
     def stop_instance(self, instance_id: str):
         try:
-            node = self.driver.ex_get_node(instance_id)
+            node = self._get_node(instance_id)
             return self.driver.ex_stop_node(node)
         except Exception as e:
             raise Exception(f"AWS 인스턴스 정지 실패: {e}")

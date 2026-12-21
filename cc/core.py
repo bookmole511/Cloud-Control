@@ -27,14 +27,21 @@ class CloudControl:
             try:
                 cred = self.config['credentials'].get(provider_name)
                 if not cred:
-                    print(f"{provider_name} credential이 없습니다.")
-                    continue
+                    raise ValueError(f"{provider_name} credential이 없습니다.")
                 
                 manager = get_provider_manager(provider_name, {provider_name: cred})
                 self.managers[provider_name] = manager
-                print(f"{provider_name.upper()} 연결 성공")
             except Exception as e:
                 print(f"{provider_name.upper()} 초기화 실패 → {type(e).__name__}: {e}")
+                raise
+
+    def _resolve_provider(self, provider: str = None) -> str:
+        if not provider and len(self.managers) == 1:
+            provider = list(self.managers.keys())[0]
+        
+        if provider and provider in self.managers:
+            return provider
+        raise ValueError(f"프로바이더를 지정해주세요. (현재: {list(self.managers.keys())})")
 
     def list_instances(self) -> List[Dict[str, Any]]:
         print("\n인스턴스 조회 시작...")
@@ -44,20 +51,35 @@ class CloudControl:
             print(f"{name.upper()} 조회 중...")
             try:
                 nodes = manager.list_nodes()
+                print(f"{name.upper()} 연결 성공")
                 print(f"{name.upper()}: {len(nodes)}개 인스턴스")
                 all_nodes.extend(nodes)
             except Exception as e:
                 print(f"{name.upper()} 조회 실패: {e}")
+                raise
         
         return all_nodes
     
     def terminate_instance(self, instance_id: str, provider: str = None):
         """인스턴스 삭제"""
-        if not provider and len(self.managers) == 1:
-            provider = list(self.managers.keys())[0]
-        
-        if provider and provider in self.managers:
-            print(f"🗑️  {provider.upper()} 인스턴스 삭제 중: {instance_id}")
-            return self.managers[provider].terminate_instance(instance_id)
-        else:
-            raise ValueError(f"프로바이더를 지정해주세요. (현재: {list(self.managers.keys())})")
+        provider = self._resolve_provider(provider)
+        print(f"🗑️  {provider.upper()} 인스턴스 삭제 중: {instance_id}")
+        result = self.managers[provider].terminate_instance(instance_id)
+        print(f"{provider.upper()} 연결 성공")
+        return result
+
+    def start_instance(self, instance_id: str, provider: str = None):
+        """인스턴스 시작"""
+        provider = self._resolve_provider(provider)
+        print(f"{provider.upper()} 인스턴스 시작 중: {instance_id}")
+        result = self.managers[provider].start_instance(instance_id)
+        print(f"{provider.upper()} 연결 성공")
+        return result
+
+    def stop_instance(self, instance_id: str, provider: str = None):
+        """인스턴스 중지"""
+        provider = self._resolve_provider(provider)
+        print(f"{provider.upper()} 인스턴스 중지 중: {instance_id}")
+        result = self.managers[provider].stop_instance(instance_id)
+        print(f"{provider.upper()} 연결 성공")
+        return result

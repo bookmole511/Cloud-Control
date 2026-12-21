@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
 
+import sys
 from pathlib import Path
 import configparser
+
+# Allow `python setup_config.py` from another working directory.
+_PROJECT_ROOT = Path(__file__).resolve().parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+
+from cc.config import get_config_path
 
 def setup_config():
     print("=== Cloud Control 설정 도우미 ===\n")
     
-    config_path = Path("config.ini")
+    config_path = get_config_path()
     
     if config_path.exists():
         print(f"config.ini이 이미 존재합니다: {config_path}")
@@ -30,6 +38,7 @@ def setup_config():
     
     with open(config_path, 'w', encoding='utf-8') as f:
         config.write(f)
+    config_path.chmod(0o600)
     
     print(f"\nconfig.ini 설정 완료: {config_path.absolute()}")
     print("   이제 `python main.py`를 실행할 수 있습니다.")
